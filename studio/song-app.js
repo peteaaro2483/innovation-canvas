@@ -25,9 +25,11 @@
     let activeIdx = 0;
     let holdProgress = 0;
     let smoothedFreq = null;
+    let activeNoteRms = 0;
 
     const mic = new BS.AudioEngine.MicController();
     const player = new BS.AudioEngine.SongPlayer();
+    const gate = new BS.AudioEngine.RepeatedNoteGate();
 
     BS.Nav.init({ activePage: "songs", currentInstrumentKey: currentInstKey });
 
@@ -241,6 +243,8 @@
           updatePreviewBtn(false);
           activeIdx = idx;
           holdProgress = 0;
+          activeNoteRms = 0;
+          gate.reset();
           updateActiveDisplay();
         });
 
@@ -300,52 +304,102 @@
       activeIdx = findFirstNoteIndex();
       holdProgress = 0;
       smoothedFreq = null;
+      activeNoteRms = 0;
+      gate.reset();
       BS.Nav.init({ activePage: "songs", currentInstrumentKey: currentInstKey });
       BS.Nav.setMicStatus(mic.isListening);
       renderSheet();
     }
 
     function advanceSongNote() {
+      const prevNote = songItems[activeIdx];
+      const lastRms = activeNoteRms;
+
       activeIdx++;
       while (activeIdx < songItems.length && songItems[activeIdx].isBar) {
         activeIdx++;
       }
+
+      const nextNote = songItems[activeIdx];
+      const samePitch = !!(
+        prevNote &&
+        nextNote &&
+        !prevNote.isBar &&
+        !nextNote.isBar &&
+        Math.abs(nextNote.frequency - prevNote.frequency) < 1
+      );
+      gate.onNoteAdvanced({
+        samePitch: samePitch,
+        lastRms: lastRms,
+        nowMs: performance.now()
+      });
+
       holdProgress = 0;
       smoothedFreq = null;
+      activeNoteRms = 0;
       holdFill.style.width = "0%";
       holdPct.textContent = "0%";
       updateActiveDisplay();
     }
 
-    function handleSongPitch(rawHz) {
+    function handleSongPitch(rawHz, rms) {
       if (activeIdx >= songItems.length) return;
       const cur = songItems[activeIdx];
       if (!cur || cur.isBar) return;
 
-      if (rawHz === -1) {
+      const curRms = rms != null ? rms : 0;
+      let cents = null;
+      let isTargetPitch = false;
+
+      if (rawHz > 0) {
+        smoothedFreq = smoothedFreq == null ? rawHz : (smoothedFreq * 0.6 + rawHz * 0.4);
+        cents = BS.AudioEngine.getCentsOff(smoothedFreq, cur.frequency, true);
+        if (cents != null) {
+          isTargetPitch = Math.abs(cents) <= 45;
+          const clamped = Math.max(-50, Math.min(50, cents));
+          tunerNeedle.style.left = (50 + clamped) + "%";
+          tunerNeedle.style.opacity = "1";
+          tunerReadout.textContent = smoothedFreq.toFixed(1) + " Hz · " + (cents >= 0 ? "+" : "") + Math.round(cents) + "¢";
+        }
+      }
+
+      const g = gate.update({
+        pitch: rawHz,
+        rms: curRms,
+        isTargetPitch: isTargetPitch,
+        nowMs: performance.now()
+      });
+
+      if (!g.canScore) {
+        holdProgress = 0;
+        holdFill.style.width = "0%";
+        holdPct.textContent = "0%";
+        if (g.status === "need_reattack" || g.status === "armed") {
+          tunerDot.style.backgroundColor = "var(--st-brand)";
+          tunerNeedle.style.backgroundColor = "var(--st-brand)";
+          tunerStatus.textContent = "Play " + cur.displayName + " again (tongue or separate)";
+          tunerStatus.style.color = "var(--st-brand)";
+        }
+        return;
+      }
+
+      if (rawHz === -1 || cents == null) {
         holdProgress = Math.max(0, holdProgress - 5);
         holdFill.style.width = Math.round(holdProgress) + "%";
         holdPct.textContent = Math.round(holdProgress) + "%";
         return;
       }
 
-      smoothedFreq = smoothedFreq == null ? rawHz : (smoothedFreq * 0.6 + rawHz * 0.4);
-      const cents = BS.AudioEngine.getCentsOff(smoothedFreq, cur.frequency, true);
-      if (cents == null) return;
-
-      const clamped = Math.max(-50, Math.min(50, cents));
-      tunerNeedle.style.left = (50 + clamped) + "%";
-      tunerNeedle.style.opacity = "1";
-      tunerReadout.textContent = smoothedFreq.toFixed(1) + " Hz · " + (cents >= 0 ? "+" : "") + Math.round(cents) + "¢";
-
-      if (Math.abs(cents) <= 45) {
+      if (isTargetPitch) {
+        activeNoteRms = activeNoteRms ? (activeNoteRms * 0.7 + curRms * 0.3) : curRms;
         tunerDot.style.backgroundColor = "var(--st-success)";
         tunerNeedle.style.backgroundColor = "var(--st-success)";
         holdFill.style.backgroundColor = "var(--st-success)";
         tunerStatus.textContent = "Good — " + cur.displayName;
         tunerStatus.style.color = "var(--st-success)";
 
-        holdProgress = Math.min(100, holdProgress + 9);
+        const stepInc = cur.duration === "w" ? 5.5 : (cur.duration === "h" ? 8 : 14);
+        holdProgress = Math.min(100, holdProgress + stepInc);
         holdFill.style.width = Math.round(holdProgress) + "%";
         holdPct.textContent = Math.round(holdProgress) + "%";
         if (holdProgress >= 100) {
@@ -429,6 +483,8 @@
       updatePreviewBtn(false);
       activeIdx = findFirstNoteIndex();
       holdProgress = 0;
+      activeNoteRms = 0;
+      gate.reset();
       updateActiveDisplay();
     });
 

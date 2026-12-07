@@ -3,6 +3,15 @@
 
   const BS = (root.BandStudio = root.BandStudio || {});
 
+  function computeRMS(buffer) {
+    let sum = 0;
+    for (let i = 0; i < buffer.length; i++) {
+      const v = buffer[i];
+      sum += v * v;
+    }
+    return Math.sqrt(sum / buffer.length);
+  }
+
   /**
    * YIN Pitch Detection (Cumulative Mean Normalized Difference Function)
    * Works reliably from Tuba Bb1 (58.27 Hz) with 8192 buffer up to Flute Bb5 (932.33 Hz).
@@ -15,12 +24,7 @@
     const maxFreq = opts.maxFreq != null ? opts.maxFreq : 1200;
 
     const size = buffer.length;
-    let rms = 0;
-    for (let i = 0; i < size; i++) {
-      const v = buffer[i];
-      rms += v * v;
-    }
-    rms = Math.sqrt(rms / size);
+    const rms = computeRMS(buffer);
     if (rms < rmsThreshold) return -1;
 
     const half = Math.floor(size / 2);
@@ -212,12 +216,13 @@
     const loop = function () {
       if (!self.isListening) return;
       self.analyser.getFloatTimeDomainData(self.buffer);
+      const rms = computeRMS(self.buffer);
       const pitch = detectPitchYIN(self.buffer, self.audioContext.sampleRate, {
         minFreq: opts.minFreq || 45,
         maxFreq: opts.maxFreq || 1200,
         rmsThreshold: opts.rmsThreshold || 0.012
       });
-      onPitch(pitch);
+      onPitch(pitch, rms);
       self.rafId = root.requestAnimationFrame(loop);
     };
     this.rafId = root.requestAnimationFrame(loop);
@@ -303,12 +308,123 @@
     this.timers = [];
   };
 
+  // --- Repeated-Note Articulation Gate (prevents held notes from skipping repeats) ---
+  function RepeatedNoteGate(options) {
+    const o = options || {};
+    this.silenceThreshold = o.silenceThreshold != null ? o.silenceThreshold : 0.012;
+    this.dipRatio = o.dipRatio != null ? o.dipRatio : 0.62;
+    this.reboundRatio = o.reboundRatio != null ? o.reboundRatio : 1.32;
+    this.spikeRatio = o.spikeRatio != null ? o.spikeRatio : 1.48;
+    this.minGapMs = o.minGapMs != null ? o.minGapMs : 220;
+    this.dipFramesRequired = o.dipFramesRequired != null ? o.dipFramesRequired : 2;
+    this.settleMs = o.settleMs != null ? o.settleMs : 120;
+    this.reset();
+  }
+
+  RepeatedNoteGate.prototype.reset = function () {
+    this.mode = "ready";
+    this.refRms = 0.03;
+    this.troughRms = 0;
+    this.prevRms = 0;
+    this.silentFrames = 0;
+    this.enteredAtMs = 0;
+  };
+
+  RepeatedNoteGate.prototype.onNoteAdvanced = function (info) {
+    const cfg = info || {};
+    const now = cfg.nowMs != null ? cfg.nowMs : 0;
+    const lastRms = cfg.lastRms != null ? cfg.lastRms : 0.03;
+    this.enteredAtMs = now;
+    this.silentFrames = 0;
+    this.prevRms = lastRms;
+
+    if (cfg.samePitch) {
+      this.mode = "need_dip";
+      this.refRms = Math.max(lastRms, 0.025);
+      this.troughRms = this.refRms;
+    } else {
+      this.mode = "settling";
+    }
+  };
+
+  RepeatedNoteGate.prototype.update = function (frame) {
+    const pitch = frame.pitch;
+    const rms = frame.rms != null ? frame.rms : 0;
+    const isTargetPitch = !!frame.isTargetPitch;
+    const now = frame.nowMs != null ? frame.nowMs : 0;
+    const elapsed = now - this.enteredAtMs;
+
+    if (this.mode === "ready") {
+      this.prevRms = rms;
+      return { canScore: true, status: "ready" };
+    }
+
+    if (this.mode === "settling") {
+      this.prevRms = rms;
+      if (elapsed >= this.settleMs) {
+        this.mode = "ready";
+        return { canScore: true, status: "ready" };
+      }
+      return { canScore: false, status: "settling" };
+    }
+
+    if (this.mode === "need_dip") {
+      const isSilent = rms < this.silenceThreshold || pitch === -1;
+      if (isSilent) {
+        this.silentFrames++;
+        if (this.silentFrames >= this.dipFramesRequired && elapsed >= 80) {
+          this.mode = "armed";
+          this.troughRms = rms;
+        }
+      } else {
+        this.silentFrames = 0;
+        if (elapsed >= 80 && rms < this.refRms * this.dipRatio) {
+          // Clear tonguing / breath / decay dip detected
+          this.mode = "armed";
+          this.troughRms = rms;
+        } else if (
+          elapsed >= this.minGapMs &&
+          this.prevRms > 0.008 &&
+          rms > this.prevRms * this.spikeRatio &&
+          rms >= Math.max(0.02, this.refRms * 0.78) &&
+          isTargetPitch
+        ) {
+          // Sharp percussive onset spike (e.g. piano re-strike or accented legato tongue)
+          this.mode = "ready";
+        } else if (rms > this.refRms) {
+          this.refRms = this.refRms * 0.8 + rms * 0.2;
+        }
+      }
+      this.prevRms = rms;
+      return {
+        canScore: this.mode === "ready",
+        status: this.mode === "ready" ? "ready" : (this.mode === "armed" ? "armed" : "need_reattack")
+      };
+    }
+
+    // mode === "armed": waiting for the musician's new attack on the target pitch
+    if (rms < this.troughRms) {
+      this.troughRms = rms;
+    }
+    const reboundFloor = Math.max(this.silenceThreshold * 1.35, this.troughRms * this.reboundRatio);
+    if (elapsed >= this.minGapMs && isTargetPitch && rms >= reboundFloor) {
+      this.mode = "ready";
+      this.prevRms = rms;
+      return { canScore: true, status: "ready" };
+    }
+
+    this.prevRms = rms;
+    return { canScore: false, status: "armed" };
+  };
+
   BS.AudioEngine = {
+    computeRMS: computeRMS,
     detectPitchYIN: detectPitchYIN,
     getCentsOff: getCentsOff,
     playNote: playNote,
     playClick: playClick,
     MicController: MicController,
-    SongPlayer: SongPlayer
+    SongPlayer: SongPlayer,
+    RepeatedNoteGate: RepeatedNoteGate
   };
 })(typeof window !== "undefined" ? window : globalThis);
