@@ -1,255 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Band Practice Studio</title>
-    <style>
-        :root {
-            --bg: #f4f6f7;
-            --text: #2c3e50;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
-            margin: 0;
-            padding: 40px 20px;
-            color: var(--text);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-            max-width: 800px;
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            color: #2c3e50;
-        }
-
-        p.subtitle {
-            font-size: 1.2rem;
-            color: #7f8c8d;
-        }
-
-        /* Grid Layout */
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            width: 100%;
-            max-width: 1200px;
-        }
-
-        /* Card Styles */
-        .card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: white;
-            border-radius: 12px;
-            padding: 20px 30px;
-            text-decoration: none;
-            color: white;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.2s, box-shadow 0.2s;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
-        }
-
-        .card-content {
-            z-index: 1;
-        }
-
-        .card-title {
-            font-size: 1.5rem;
-            font-weight: bold;
-            display: block;
-        }
-
-        .card-icon {
-            font-size: 3rem;
-            opacity: 0.3;
-            position: absolute;
-            right: 20px;
-            bottom: -10px;
-            transform: rotate(-10deg);
-        }
-
-        /* Instrument Specific Colors (Matching the Widgets) */
-        
-        /* Songs: Special Gradient */
-        .card.songs { background: linear-gradient(135deg, #8e44ad, #c0392b); }
-
-        /* Trumpet: Blue */
-        .card.trumpet { background: linear-gradient(135deg, #2c3e50, #34495e); }
-        
-        /* Flute: Teal */
-        .card.flute { background: linear-gradient(135deg, #00897b, #00695c); }
-        
-        /* Clarinet: Orange/Wood */
-        .card.clarinet { background: linear-gradient(135deg, #d35400, #a04000); }
-        
-        /* Alto Sax: Gold */
-        .card.alto { background: linear-gradient(135deg, #b7950b, #9a7d0a); }
-        
-        /* Tenor Sax: Bronze */
-        .card.tenor { background: linear-gradient(135deg, #a04000, #6e2c00); }
-        
-        /* Trombone: Ochre */
-        .card.trombone { background: linear-gradient(135deg, #b9770e, #7e5109); }
-        
-        /* Baritone: Slate */
-        .card.baritone { background: linear-gradient(135deg, #455a64, #263238); }
-        
-        /* Tuba: Deep Brown */
-        .card.tuba { background: linear-gradient(135deg, #3e2723, #1b0000); }
-
-        /* Bass: Indigo */
-        .card.bass { background: linear-gradient(135deg, #283593, #1a237e); }
-
-        /* Piano: Black/Dark Grey */
-        .card.piano { background: linear-gradient(135deg, #212121, #424242); }
-
-        footer {
-            margin-top: 60px;
-            text-align: center;
-            font-size: 0.9rem;
-            color: #95a5a6;
-        }
-
-        .tagline {
-            background: #fff3cd;
-            color: #856404;
-            padding: 10px 20px;
-            border-radius: 50px;
-            font-size: 0.9rem;
-            display: inline-block;
-            margin-top: 10px;
-            border: 1px solid #ffeeba;
-        }
-
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Band Practice Studio</title>
+  <link rel="stylesheet" href="studio/styles.css" />
+  <script defer src="studio/instruments.js"></script>
+  <script defer src="studio/nav.js"></script>
 </head>
-<body>
+<body class="theme-light" data-page="hub">
+  <div class="studio-shell">
+    <header id="studioHeader"></header>
 
-    <header>
-        <h1>Band Practice Studio</h1>
-        <p class="subtitle">Select your instrument to begin your practice session.</p>
-        <div class="tagline">🎤 Microphone access required</div>
-    </header>
+    <main class="hub-main">
+      <!-- Compact Hero -->
+      <section class="hub-hero">
+        <div>
+          <h1>Choose your instrument</h1>
+          <p>Live pitch feedback, visual fingerings, and interactive songs — crafted for K–12 concert band.</p>
+        </div>
+        <div class="hub-meta">
+          <span>10 Concert Instruments</span>
+          <span>·</span>
+          <span>Automatic Transposition</span>
+          <span>·</span>
+          <span>Browser Microphone</span>
+        </div>
+      </section>
 
-    <div class="grid-container">
-        
-        <!-- NEW: Song Studio -->
-        <a href="songs.html" class="card songs" style="grid-column: 1 / -1;">
-            <div class="card-content">
-                <span class="card-title">🎵 Song Studio</span>
-                <span>Play Full Songs</span>
-            </div>
-            <div class="card-icon">🎼</div>
+      <!-- Featured Song Studio Banner -->
+      <section class="hub-songs-banner">
+        <div class="hub-songs-left">
+          <span class="hub-songs-tag">Full Repertoire</span>
+          <div>
+            <div class="hub-songs-title">Song Studio</div>
+            <div class="hub-songs-desc">Play 7 beginner band melodies with scrolling sheet music, synced fingerings, and audio preview.</div>
+          </div>
+        </div>
+        <a href="songs.html" class="hub-songs-cta">
+          Open Song Studio
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </a>
+      </section>
 
-        <!-- Woodwinds -->
-        <a href="flute-practice.html" class="card flute">
-            <div class="card-content">
-                <span class="card-title">Flute</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎶</div>
-        </a>
+      <!-- Categorized 3-Section Directory -->
+      <div class="hub-sections" id="hubDirectory"></div>
+    </main>
+  </div>
 
-        <a href="clarinet-practice.html" class="card clarinet">
-            <div class="card-content">
-                <span class="card-title">Clarinet</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎵</div>
-        </a>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var BS = window.BandStudio;
+      BS.Nav.init({ activePage: "hub" });
 
-        <a href="altosax-practice.html" class="card alto">
-            <div class="card-content">
-                <span class="card-title">Alto Sax</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎷</div>
-        </a>
+      var ICONS = {
+        flute: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="12" r="1.4" fill="currentColor"/></svg>',
+        clarinet: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="8" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/><path d="M9.5 21h5"/></svg>',
+        altosax: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h3l1 12a3.5 3.5 0 0 0 7 0v-2"/><path d="M16.5 14h5"/></svg>',
+        tenorsax: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h3.5L12 16a3.5 3.5 0 0 0 7 0v-2.5"/><path d="M16.5 13.5h5"/></svg>',
+        trumpet: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h12l5-3v6l-5-3"/><line x1="8" y1="8" x2="8" y2="13"/><line x1="11" y1="8" x2="11" y2="13"/><line x1="14" y1="8" x2="14" y2="13"/></svg>',
+        trombone: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13a2 2 0 0 1 0 4H7"/><line x1="7" y1="14" x2="20" y2="14"/></svg>',
+        baritone: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="7" width="12" height="10" rx="5"/><line x1="10" y1="4" x2="10" y2="7"/><line x1="14" y1="4" x2="14" y2="7"/></svg>',
+        tuba: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="13" r="6"/><path d="M8 5h8"/><path d="M9 5c0 2 1 3 3 3s3-1 3-3"/></svg>',
+        bass: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" rx="2"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="15" x2="20" y2="15"/></svg>',
+        piano: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/><rect x="7" y="5" width="3.5" height="8" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="3.5" height="8" fill="currentColor" stroke="none"/></svg>'
+      };
 
-        <a href="tenorsax-practice.html" class="card tenor">
-            <div class="card-content">
-                <span class="card-title">Tenor Sax</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎷</div>
-        </a>
-
-        <!-- Brass -->
-        <a href="trumpet-practice.html" class="card trumpet">
-            <div class="card-content">
-                <span class="card-title">Trumpet</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎺</div>
-        </a>
-
-        <a href="trombone-practice.html" class="card trombone">
-            <div class="card-content">
-                <span class="card-title">Trombone</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎺</div>
-        </a>
-
-        <a href="baritone-practice.html" class="card baritone">
-            <div class="card-content">
-                <span class="card-title">Baritone</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎺</div>
-        </a>
-
-        <a href="tuba-practice.html" class="card tuba">
-            <div class="card-content">
-                <span class="card-title">Tuba</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎺</div>
-        </a>
-
-        <!-- Rhythm / Other -->
-        <a href="bass-practice.html" class="card bass">
-            <div class="card-content">
-                <span class="card-title">Bass Guitar</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎸</div>
-        </a>
-
-        <a href="piano-practice.html" class="card piano">
-            <div class="card-content">
-                <span class="card-title">Piano</span>
-                <span>Scale Builder</span>
-            </div>
-            <div class="card-icon">🎹</div>
-        </a>
-
-    </div>
-
-    <footer>
-        <p>Designed for K-12 Music Education • Innovation Canvas</p>
-    </footer>
-
+      var dir = document.getElementById("hubDirectory");
+      var html = "";
+      BS.FAMILIES.forEach(function (fam) {
+        html += '<section><div class="hub-section-head"><span class="fam-dot ' + fam.key + '"></span><span>' + fam.label + '</span></div><div class="hub-grid">';
+        fam.keys.forEach(function (k) {
+          var inst = BS.INSTRUMENTS[k];
+          html +=
+            '<a href="' + inst.href + '" class="hub-card">' +
+              '<div class="hub-card-left">' +
+                '<span class="hub-icon-well ' + inst.family + '">' + (ICONS[k] || "") + "</span>" +
+                "<div>" +
+                  '<div class="hub-card-name">' + inst.name + "</div>" +
+                  '<div class="hub-card-sub">' + inst.clefLabel + " · Scale Builder</div>" +
+                "</div>" +
+              "</div>" +
+              '<span class="hub-key-pill st-tabular">' + inst.keyLabel + "</span>" +
+            "</a>";
+        });
+        html += "</div></section>";
+      });
+      dir.innerHTML = html;
+    });
+  </script>
 </body>
 </html>
