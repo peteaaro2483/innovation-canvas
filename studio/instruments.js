@@ -303,28 +303,18 @@
       maxFreq: 1050,
       fingeringType: "piano",
       fingeringTitle: "Right Hand Fingering",
-      scaleName: "C Major Scale",
-      // Preserves Piano's pedagogical 5-note (1-2-3-4-5) vs 8-note thumb-tuck (1-2-3-1-2-3-4-5) fingerings
+      scaleName: "B♭ Concert Scale",
+      // Concert Bb Major (Bb3–Bb4) matching the full concert band
+      // First 5 notes: 2-1-2-3-4; Full Scale (8 notes): 2-1-2-3-1-2-3-4 (thumb tuck on F4)
       scale: [
-        { name: "C", displayName: "C", letter: "C", acc: "", octave: 4, degree: 1, concert: "C4", frequency: 261.63, keyId: "C4", finger5: 1, finger8: 1, summary: "Thumb (1)" },
-        { name: "D", displayName: "D", letter: "D", acc: "", octave: 4, degree: 2, concert: "D4", frequency: 293.66, keyId: "D4", finger5: 2, finger8: 2, summary: "Finger 2" },
-        { name: "E", displayName: "E", letter: "E", acc: "", octave: 4, degree: 3, concert: "E4", frequency: 329.63, keyId: "E4", finger5: 3, finger8: 3, summary: "Finger 3" },
-        { name: "F", displayName: "F", letter: "F", acc: "", octave: 4, degree: 4, concert: "F4", frequency: 349.23, keyId: "F4", finger5: 4, finger8: 1, summary: "Finger 4 / Thumb (1)" },
-        { name: "G", displayName: "G", letter: "G", acc: "", octave: 4, degree: 5, concert: "G4", frequency: 392.00, keyId: "G4", finger5: 5, finger8: 2, summary: "Finger 5 / Finger 2" },
-        { name: "A", displayName: "A", letter: "A", acc: "", octave: 4, degree: 6, concert: "A4", frequency: 440.00, keyId: "A4", finger5: 3, finger8: 3, summary: "Finger 3" },
-        { name: "B", displayName: "B", letter: "B", acc: "", octave: 4, degree: 7, concert: "B4", frequency: 493.88, keyId: "B4", finger5: 4, finger8: 4, summary: "Finger 4" },
-        { name: "C", displayName: "C", letter: "C", acc: "", octave: 5, degree: 8, concert: "C5", frequency: 523.25, keyId: "C5", finger5: 5, finger8: 5, summary: "Pinky (5)" }
-      ],
-      // Concert Bb Major for Band Song Studio play-along
-      songScale: [
-        { name: "Bb", displayName: "B♭", letter: "B", acc: "♭", octave: 3, degree: 1, concert: "B♭3", frequency: 233.08, keyId: "Bb3", finger5: 2, finger8: 2, summary: "B♭ · Finger 2" },
-        { name: "C",  displayName: "C",  letter: "C", acc: "",  octave: 4, degree: 2, concert: "C4",  frequency: 261.63, keyId: "C4",  finger5: 1, finger8: 1, summary: "C · Thumb (1)" },
-        { name: "D",  displayName: "D",  letter: "D", acc: "",  octave: 4, degree: 3, concert: "D4",  frequency: 293.66, keyId: "D4",  finger5: 2, finger8: 2, summary: "D · Finger 2" },
-        { name: "Eb", displayName: "E♭", letter: "E", acc: "♭", octave: 4, degree: 4, concert: "E♭4", frequency: 311.13, keyId: "Eb4", finger5: 3, finger8: 3, summary: "E♭ · Finger 3" },
-        { name: "F",  displayName: "F",  letter: "F", acc: "",  octave: 4, degree: 5, concert: "F4",  frequency: 349.23, keyId: "F4",  finger5: 1, finger8: 1, summary: "F · Thumb (1)" },
-        { name: "G",  displayName: "G",  letter: "G", acc: "",  octave: 4, degree: 6, concert: "G4",  frequency: 392.00, keyId: "G4",  finger5: 2, finger8: 2, summary: "G · Finger 2" },
-        { name: "A",  displayName: "A",  letter: "A", acc: "",  octave: 4, degree: 7, concert: "A4",  frequency: 440.00, keyId: "A4",  finger5: 3, finger8: 3, summary: "A · Finger 3" },
-        { name: "Bb", displayName: "B♭", letter: "B", acc: "♭", octave: 4, degree: 8, concert: "B♭4", frequency: 466.16, keyId: "Bb4", finger5: 4, finger8: 4, summary: "B♭ · Finger 4" }
+        { name: "Bb", displayName: "B♭", letter: "B", acc: "♭", octave: 3, degree: 1, concert: "B♭3", frequency: 233.08, keyId: "Bb3", finger5: 2, finger8: 2, summary: "Finger 2" },
+        { name: "C",  displayName: "C",  letter: "C", acc: "",  octave: 4, degree: 2, concert: "C4",  frequency: 261.63, keyId: "C4",  finger5: 1, finger8: 1, summary: "Thumb (1)" },
+        { name: "D",  displayName: "D",  letter: "D", acc: "",  octave: 4, degree: 3, concert: "D4",  frequency: 293.66, keyId: "D4",  finger5: 2, finger8: 2, summary: "Finger 2" },
+        { name: "Eb", displayName: "E♭", letter: "E", acc: "♭", octave: 4, degree: 4, concert: "E♭4", frequency: 311.13, keyId: "Eb4", finger5: 3, finger8: 3, summary: "Finger 3" },
+        { name: "F",  displayName: "F",  letter: "F", acc: "",  octave: 4, degree: 5, concert: "F4",  frequency: 349.23, keyId: "F4",  finger5: 4, finger8: 1, summary: "Finger 4 / Thumb (1)" },
+        { name: "G",  displayName: "G",  letter: "G", acc: "",  octave: 4, degree: 6, concert: "G4",  frequency: 392.00, keyId: "G4",  finger5: 2, finger8: 2, summary: "Finger 2" },
+        { name: "A",  displayName: "A",  letter: "A", acc: "",  octave: 4, degree: 7, concert: "A4",  frequency: 440.00, keyId: "A4",  finger5: 3, finger8: 3, summary: "Finger 3" },
+        { name: "Bb", displayName: "B♭", letter: "B", acc: "♭", octave: 4, degree: 8, concert: "B♭4", frequency: 466.16, keyId: "Bb4", finger5: 4, finger8: 4, summary: "Finger 4" }
       ]
     }
   };

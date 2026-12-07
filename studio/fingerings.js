@@ -135,8 +135,9 @@
   }
 
   function renderPiano(note, range) {
-    // Keyboard spans B3..C5 (9 white keys + black keys including Bb3, Eb4, Bb4) so BOTH C Major & Concert Bb work!
+    // Keyboard spans A3..C5 (10 white keys, 10% each) so Bb3, Eb4, and Bb4 sit cleanly unclipped
     const whites = [
+      { id: "A3", label: "A" },
       { id: "B3", label: "B" },
       { id: "C4", label: "C" },
       { id: "D4", label: "D" },
@@ -147,14 +148,14 @@
       { id: "B4", label: "B" },
       { id: "C5", label: "C5" }
     ];
-    // Black key left% aligned to boundaries of 9 equal white keys (each 11.111%)
+    // Black key left% aligned cleanly to boundaries of 10 equal white keys (10% each)
     const blacks = [
-      { id: "Bb3", left: 2.2 },
-      { id: "Cs4", left: 22.22 },
-      { id: "Eb4", left: 33.33 },
-      { id: "Fs4", left: 55.55 },
-      { id: "Ab4", left: 66.66 },
-      { id: "Bb4", left: 77.77 }
+      { id: "Bb3", left: 10 },
+      { id: "Cs4", left: 30 },
+      { id: "Eb4", left: 40 },
+      { id: "Fs4", left: 60 },
+      { id: "Ab4", left: 70 },
+      { id: "Bb4", left: 80 }
     ];
 
     const activeId = note.keyId || (note.name + note.octave);
